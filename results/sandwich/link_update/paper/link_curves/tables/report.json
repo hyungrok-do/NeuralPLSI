@@ -1,0 +1,183 @@
+{
+ "cells": {
+  "n2000_w32_binary_linear_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "linear",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "binary",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 4.156573295593262
+  },
+  "n2000_w32_binary_sigmoid_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "sigmoid",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "binary",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 3.757962226867676
+  },
+  "n2000_w32_binary_threshold_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "threshold",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "binary",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 4.873433351516724
+  },
+  "n2000_w32_continuous_linear_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "linear",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "continuous",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 1.6519050598144531
+  },
+  "n2000_w32_continuous_sigmoid_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "sigmoid",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "continuous",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 1.838486909866333
+  },
+  "n2000_w32_continuous_threshold_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "threshold",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "continuous",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 2.154127836227417
+  },
+  "n2000_w32_cox_linear_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "linear",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "cox",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 4.24858832359314
+  },
+  "n2000_w32_cox_sigmoid_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "sigmoid",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "cox",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 4.771284580230713
+  },
+  "n2000_w32_cox_threshold_independent": {
+   "curves": {
+    "adamw": 500,
+    "lbfgs": 500,
+    "plsi": 500
+   },
+   "link": "threshold",
+   "n": 2000,
+   "n_problems": 0,
+   "outcome": "cox",
+   "plsi_compared": 500,
+   "plsi_stored_max_diff": 0.0,
+   "problems": [],
+   "seeds": 500,
+   "time": 5.812415361404419
+  }
+ },
+ "complete": true,
+ "config": {
+  "core_run": "core_v1",
+  "engine_sha256": "19adc3e02e980f0c96632f42cdbbb93594f0616298e26658d0960809d8e2df31",
+  "fullbatch_run": "fullbatch_v1",
+  "grid": {
+   "hi": 3.0,
+   "lo": -3.0,
+   "points": 601
+  },
+  "n": 2000,
+  "seeds": [
+   0,
+   500
+  ]
+ },
+ "finished_utc": "2026-12-19T12:46:23+00:00",
+ "git": {
+  "revision": null,
+  "status": null
+ },
+ "run_id": "curves_v1",
+ "software": {
+  "blas": {
+   "name": "scipy-openblas",
+   "version": "0.3.27"
+  },
+  "host": "gl40s-8004",
+  "machine": "x86_64",
+  "numpy": "2.1.2",
+  "platform": "Linux-5.14.0-570.12.1.el9_6.x86_64-x86_64-with-glibc2.35",
+  "python": "3.11.13",
+  "scipy": "1.16.1"
+ },
+ "started_utc": "2026-12-19T12:45:50+00:00"
+}

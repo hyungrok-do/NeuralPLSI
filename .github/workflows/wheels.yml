@@ -1,0 +1,82 @@
+# Builds the Python package's wheels (Linux x86_64 and aarch64, macOS x86_64 and
+# arm64) and sdist, and tests each built wheel and the sdist install. A pushed tag
+# v<version> also publishes them to PyPI, by trusted publishing: the PyPI project
+# must name this repository, this workflow and the environment `pypi`. Other runs
+# only keep the files as workflow artifacts.
+name: Wheels
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['core/**', 'python/neuralplsi/**', 'python/tests/**', 'CMakeLists.txt', 'pyproject.toml',
+            '.github/workflows/wheels.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93  # v4.4.0
+        with:
+          output-dir: wheelhouse
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install build
+      - run: python -m build --sdist
+      # Only the engine and the package go into the sdist (sdist.exclude in pyproject.toml).
+      - name: Contents
+        run: |
+          tar tzf dist/*.tar.gz | tee contents.txt
+          ! grep -E '/(reproduce|results|r|web|NHANES)(/|$)' contents.txt
+      - name: Install from the sdist and test
+        run: |
+          python -m pip install dist/*.tar.gz pytest
+          cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/python/tests"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/neuralplsi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The tag must name the version in python/neuralplsi/_version.py.
+      - run: grep -qx "__version__ = '${GITHUB_REF_NAME#v}'" python/neuralplsi/_version.py
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1

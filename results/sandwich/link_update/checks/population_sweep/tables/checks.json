@@ -1,0 +1,12 @@
+{
+ "binary_design_matches_rank": {
+  "max_abs_diff": 3.1349367546340545e-11
+ },
+ "cox_design_matches_rank": {
+  "max_abs_diff": 3.782285595832491e-11
+ },
+ "continuous_max_trace_fixed": 1.4980434092973449e-33,
+ "resolution_max_change_removed": 6.028262139468055e-07,
+ "posthoc_resolution_max_change_removed": 6.028262139468055e-07,
+ "seconds": 40.00274370890111
+}

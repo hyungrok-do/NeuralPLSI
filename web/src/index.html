@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuralPLSI demo</title>
+<meta name="description" content="Fit NeuralPLSI, a neural-network partial-linear single-index model, with bootstrap or sandwich inference. Runs in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="intro">
+  <h1>Neural Partially Linear Single-Index Model Demo</h1>
+  <p>NeuralPLSI models an outcome as <i>g</i>(<i>X</i>′β) + <i>Z</i>′γ. The chemical exposures (<i>X</i>, a
+    mixture) enter through one weighted index <i>X</i>′β, with β of unit length and a positive first weight, and
+    an unknown function <i>g</i> learned by a small neural network. The confounders (<i>Z</i>) enter linearly. The
+    outcome can be continuous, binary (logistic) or a survival time (Cox). A pairs bootstrap gives standard
+    errors and percentile intervals; for continuous and binary outcomes, the sandwich gives them from the fit alone. Method: Do, Wang, Liu and Lee (2025),
+    <a href="https://arxiv.org/abs/2512.11593">arXiv:2512.11593</a>.</p>
+  <p class="local">Everything runs on this device: the C++ engine is compiled to WebAssembly and runs in Web
+    Workers in your browser. Data you open are not uploaded.</p>
+</header>
+
+<div class="topbar">
+  <nav class="steps" role="tablist" aria-label="Analysis steps">
+    <button type="button" role="tab" id="step-data" aria-controls="page-data" aria-selected="true"><span class="step">1</span>Data</button>
+    <button type="button" role="tab" id="step-model" aria-controls="page-model" aria-selected="false" tabindex="-1"><span class="step">2</span>Model</button>
+    <button type="button" role="tab" id="step-run" aria-controls="page-run" aria-selected="false" tabindex="-1"><span class="step">3</span>Run</button>
+    <button type="button" role="tab" id="step-results" aria-controls="page-results" aria-selected="false" tabindex="-1"><span class="step">4</span>Results</button>
+  </nav>
+  <div class="status-area">
+    <div id="progress" class="progress" hidden>
+      <progress></progress>
+      <div class="progress-row"><span id="progress-text"></span>
+        <button type="button" id="cancel" class="danger">Cancel</button></div>
+    </div>
+    <p id="message" class="message" role="alert" hidden></p>
+  </div>
+</div>
+<p id="announce" class="sr-only" role="status"></p>
+
+<main class="pages">
+  <form id="controls" class="controls" novalidate>
+    <section role="tabpanel" id="page-data" class="page page-data" aria-labelledby="step-data">
+    <div class="card source-card">
+      <h2 id="data-title">Data source</h2>
+      <div class="segmented" role="radiogroup" aria-label="Data source">
+        <label><input type="radio" name="source" value="csv" checked><span>Your own data</span></label>
+        <label><input type="radio" name="source" value="simulated"><span>Simulated</span></label>
+      </div>
+
+      <div data-panel="csv">
+        <label class="file">CSV file<input name="file" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
+        <p class="help">The file is read on this device and never uploaded. It needs a header row; commas,
+          semicolons or tabs separate the fields.</p>
+        <div class="example">
+          <div class="example-row">
+            <span class="example-title">No file at hand?</span>
+            <button type="button" id="nhanes-load" class="small">Use the NHANES example</button>
+          </div>
+          <p class="help">Triglyceride of 800 NHANES participants against 8 chemical exposures (<i>X</i>:
+            α- and γ-tocopherol, retinyl palmitate, retinol, two PCBs, a furan, trans-β-carotene), with age, sex and
+            race as confounders (<i>Z</i>). It opens as your data, with the columns set up as
+            <code>reproduce/nhanes.py</code> does: exposures logged (except retinol) and standardized, log
+            triglyceride standardized, sex and race coded as indicators; change any of them. It also sets the
+            activation to ELU and adds an intercept, as that script does. Data: supplementary material of Wang et
+            al. (2020), <a href="https://doi.org/10.1186/s12940-020-00644-4"><i>Environmental Health</i> 19:96</a>,
+            licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+          <div id="nhanes-error" class="load-error" role="alert" hidden><span id="nhanes-error-text"></span>
+            <button type="button" id="nhanes-retry" class="small">Retry</button></div>
+        </div>
+        <details class="help" id="csv-format">
+          <summary>Missing values and numbers</summary>
+          <p>Missing values are empty fields and the strings pandas reads as missing, matched exactly (NA, not
+            na): <code>NA</code>, <code>N/A</code>, <code>n/a</code>, <code>NaN</code>, <code>nan</code>,
+            <code>-NaN</code>, <code>-nan</code>, <code>NULL</code>, <code>null</code>, <code>None</code>,
+            <code>&lt;NA&gt;</code>, <code>#N/A</code>, <code>#N/A N/A</code>, <code>#NA</code>,
+            <code>1.#IND</code>, <code>-1.#IND</code>, <code>1.#QNAN</code> and <code>-1.#QNAN</code>. In a text
+            column <code>None</code> is a category, not a missing value; <code>.</code> and <code>missing</code>
+            are never missing values, so a column of numbers that contains them is text. Each column's notes list
+            the strings counted as missing (blank: an empty field).</p>
+          <p>Numbers use a point as the decimal mark; Inf and -Inf are numbers (non-finite). In a semicolon- or
+            tab-separated file, a column may use decimal commas (1,5) if none of its values has a point. A value
+            that cannot be a thousands number (0,125, 1,5) shows decimal commas for the whole column; 1,250,000
+            has thousands separators; if every comma value could be either (1,250), values with commas are text,
+            and the column's notes say so. A text column cannot be a chemical exposure (X) or the outcome.</p>
+        </details>
+      </div>
+
+      <div data-panel="simulated" hidden>
+        <p class="help">The simulation design of the paper: 8 chemical exposures (columns x1 to x8) with
+          correlation 0.3, three confounders (z1 to z3), β ∝ (1, 0.7, −0.5, 0.5, 0.3, −0.1, 0, 0) and
+          γ = (1, −0.5, 0.5); the outcome is y (time and event for Cox). The columns below start as generated, and
+          the results show the truth while they stay so. The generator is seeded but does not reproduce the draws
+          of the Python package.</p>
+        <div class="fields">
+          <label><span>Rows <i>n</i></span><input name="n" type="number" min="20" max="20000" step="1" value="500"></label>
+          <label>Seed<input name="simSeed" type="number" min="0" step="1" value="0"></label>
+          <label><span>True <i>g</i></span>
+            <select name="g"><option value="sigmoid">sigmoid</option><option value="threshold">threshold</option><option value="linear">linear</option></select></label>
+          <label>Outcome
+            <select name="outcome"><option value="continuous">continuous</option><option value="binary">binary</option><option value="cox">survival (Cox)</option></select></label>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="setup" class="card setup" hidden>
+        <h2>Columns and preprocessing</h2>
+        <div class="fields">
+          <label class="wide">Outcome type
+            <select name="outcomeType"><option value="continuous">continuous</option><option value="binary">binary (0/1)</option><option value="cox">survival time (Cox)</option></select></label>
+        </div>
+        <p id="family-note" class="note" hidden></p>
+        <div class="tabs" role="tablist" aria-label="Column setup">
+          <button type="button" role="tab" id="tab-columns" aria-controls="panel-columns" aria-selected="true">Columns</button>
+          <button type="button" role="tab" id="tab-x" aria-controls="panel-x" aria-selected="false" tabindex="-1"
+                  title="Chemical exposures (X)">X<span class="badge" id="count-x">0</span></button>
+          <button type="button" role="tab" id="tab-z" aria-controls="panel-z" aria-selected="false" tabindex="-1"
+                  title="Confounders (Z)">Z<span class="badge" id="count-z">0</span></button>
+          <button type="button" role="tab" id="tab-outcome" aria-controls="panel-outcome" aria-selected="false" tabindex="-1">Outcome</button>
+        </div>
+
+        <div role="tabpanel" id="panel-columns" class="tab-panel roles" aria-labelledby="tab-columns">
+          <p class="help">Give each column one role. <b>X</b>: chemical exposures, combined into the index
+            <i>X</i>′β inside <i>g</i>. <b>Z</b>: confounders, which enter linearly. One <b>outcome</b>
+            (for Cox, the survival time and a 0/1 <b>event</b> column). Leave IDs and survey weights on
+            <b>ignore</b>: the fit is unweighted. X and Z columns enter the model in the order you give them their
+            role; β has a positive weight on X1. With the keyboard, the up and down arrows move between columns and
+            the left and right arrows (or Space) change the role.</p>
+          <div class="role-tools">
+            <input type="search" id="column-filter" placeholder="Filter columns by name" aria-label="Filter columns by name"
+                   aria-controls="column-table" autocomplete="off" spellcheck="false">
+            <div class="bulk" role="group" aria-label="Chemical exposures (X) among the columns shown">
+              <span aria-hidden="true">Chemical exposures (X)</span>
+              <button type="button" class="small" data-bulk="exposure" data-on="1" aria-label="Mark every column shown that has no role as a chemical exposure (X)">All</button>
+              <button type="button" class="small" data-bulk="exposure" data-on="0" aria-label="Clear the chemical exposures (X) among the columns shown">None</button>
+            </div>
+            <div class="bulk" role="group" aria-label="Confounders (Z) among the columns shown">
+              <span aria-hidden="true">Confounders (Z)</span>
+              <button type="button" class="small" data-bulk="confounder" data-on="1" aria-label="Mark every column shown that has no role as a confounder (Z)">All</button>
+              <button type="button" class="small" data-bulk="confounder" data-on="0" aria-label="Clear the confounders (Z) among the columns shown">None</button>
+            </div>
+          </div>
+          <div class="table-wrap role-wrap">
+            <table id="column-table" class="role-table">
+              <thead><tr>
+                <th scope="col" class="h-name">Column</th>
+                <th scope="col" class="h-role h-exposure" id="head-exposure" title="Chemical exposure (X)">X<span class="sr-only">, chemical exposure</span></th>
+                <th scope="col" class="h-role h-confounder" id="head-confounder" title="Confounder (Z)">Z<span class="sr-only">, confounder</span></th>
+                <th scope="col" class="h-role h-outcome" id="head-outcome"><span class="h-full">Outcome</span><span class="h-short" aria-hidden="true">Out</span></th>
+                <th scope="col" class="h-role h-event" id="head-event" title="Event indicator (0/1)"><span class="h-full">Event</span><span class="h-short" aria-hidden="true">Evt</span></th>
+                <th scope="col" class="h-role h-ignore" id="head-ignore" title="Ignore"><span class="h-full">Ignore</span><span class="h-short" aria-hidden="true">Ign</span></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="filter-count" class="help count"></p>
+          <p class="help">Rows with a missing or non-finite value in any chosen column are dropped; so are numbers
+            beyond ±3.4 × 10<sup>38</sup>, the float32 range NeuralPLSI computes in, and values of zero or below in a
+            logged column.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-x" class="tab-panel" aria-labelledby="tab-x" hidden>
+          <h3 class="panel-title">Chemical exposures (X)</h3>
+          <div class="options">
+            <label class="check"><input type="checkbox" id="log-all">Log-transform</label>
+            <label class="check"><input type="checkbox" name="standardize" checked>Standardize (after the log)</label>
+          </div>
+          <ol id="x-list" class="terms" aria-label="Chemical exposures (X), in model order"></ol>
+          <p id="x-empty" class="help">No chemical exposures yet: give columns the <b>X</b> role under Columns.</p>
+          <p class="help">Environmental concentrations are usually right-skewed: unlogged, a few high values can
+            dominate the index; each X's histogram shows its values as the model takes them, on the log scale when
+            it is logged. <b>Log-transform</b> logs every X; clear the box of an X to leave it unlogged. The log
+            drops rows with a value of zero or below. Standardizing uses the mean and SD of the rows kept.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-z" class="tab-panel" aria-labelledby="tab-z" hidden>
+          <h3 class="panel-title">Confounders (Z)</h3>
+          <div class="options">
+            <label class="check"><input type="checkbox" id="zlog-all">Log-transform</label>
+            <label class="check"><input type="checkbox" id="zstd-all">Standardize (after the log)</label>
+          </div>
+          <ol id="z-list" class="terms" aria-label="Confounders (Z), in model order"></ol>
+          <p id="z-empty" class="help">No confounders yet: give columns the <b>Z</b> role under Columns.</p>
+          <p class="help">Each numeric confounder has its own <b>log</b> and <b>standardize</b> boxes, set apart from
+            the exposures'; the boxes above set them for every numeric confounder. A log drops rows with a value of zero
+            or below; standardizing uses the mean and SD of the rows kept. A numeric confounder of codes, such as race coded 1 to 5, can be marked
+            <b>categorical</b>: it then becomes indicators against its lowest value. Columns with 2 to 10 integer
+            codes, other than 0/1, are suggested. Text confounders are always categorical, against their first level
+            (at most 20 levels).</p>
+        </div>
+
+        <div role="tabpanel" id="panel-outcome" class="tab-panel" aria-labelledby="tab-outcome" hidden>
+          <h3 class="panel-title" id="outcome-title">Outcome</h3>
+          <p id="outcome-chosen" class="outcome-chosen"></p>
+          <div id="outcome-options">
+            <div class="options">
+              <label class="check"><input type="checkbox" name="logOutcome">Log-transform</label>
+              <label class="check"><input type="checkbox" name="standardizeOutcome">Standardize (after the log)</label>
+            </div>
+            <p class="help">The log drops rows with an outcome of zero or below. Estimates are on the scale of the
+              transformed outcome.</p>
+          </div>
+          <p id="outcome-fixed" class="help" hidden></p>
+        </div>
+    </div>
+    <div class="next"><button type="button" class="primary" data-goto="model">Next: Model</button></div>
+    </section>
+
+    <section role="tabpanel" id="page-model" class="page page-model" aria-labelledby="step-model" hidden>
+    <div class="card">
+      <h2 id="model-title">Models</h2>
+      <p class="help">Choose the models to fit with <b>Run</b> on each; both use the family and seed below, the
+        same data and the same bootstrap resamples.</p>
+      <div class="fields">
+        <label>Family<select name="family" disabled aria-describedby="family-help"><option value="continuous">continuous</option><option value="binary">binary</option><option value="cox">Cox</option></select></label>
+        <label>Seed<input name="seed" type="text" inputmode="numeric" value="0" aria-describedby="seed-help"></label>
+      </div>
+      <p class="help" id="family-help"><b>Family</b> sets the loss: squared error, logistic likelihood or Cox
+        partial likelihood. It follows the outcome type chosen under Data.
+        <span id="seed-help">The <b>seed</b> sets the initializations and the bootstrap resamples.</span></p>
+    </div>
+    <div class="model-cards">
+      <div class="card model-card" id="card-neural">
+        <div class="model-head">
+          <h2>NeuralPLSI</h2>
+          <label class="check run-check"><input type="checkbox" name="runNeural" checked>Run</label>
+        </div>
+        <fieldset class="model-fields" id="fields-neural">
+          <legend class="sr-only">NeuralPLSI settings</legend>
+          <div class="fields">
+            <label>Activation
+              <select name="activation"><option>ELU</option><option>LeakyReLU</option><option>ReLU</option><option>Tanh</option></select></label>
+            <label>Hidden units<input name="hiddenUnits" type="number" min="1" max="1024" step="1" value="32"></label>
+            <label>Hidden layers<input name="layers" type="number" min="1" max="16" step="1" value="2"></label>
+            <label>Weight decay<input name="weightDecay" type="number" min="0" step="any" value="0.001"></label>
+            <label>Max iterations<input name="maxIter" type="number" min="0" max="1000000" step="1" value="5000"></label>
+          </div>
+          <div class="options">
+            <label class="check"><input type="checkbox" name="intercept">Intercept</label>
+          </div>
+        </fieldset>
+        <details class="help">
+          <summary>What these do</summary>
+          <p>A small neural network learns <i>g</i>. <b>Activation</b>, <b>hidden units</b> and <b>hidden layers</b>
+            shape it. <b>Weight decay</b> is the L2 penalty on the network; larger values give a smoother <i>g</i>.
+            Full-batch L-BFGS runs until the objective stops improving or <b>max iterations</b>; γ is then fitted
+            exactly. <i>g</i> is anchored at <i>g</i>(0) = 0, so an <b>intercept</b> carries the outcome level (not
+            identifiable for Cox).</p>
+        </details>
+      </div>
+      <div class="card model-card" id="card-spline">
+        <div class="model-head">
+          <h2>SplinePLSI</h2>
+          <label class="check run-check"><input type="checkbox" name="runSpline">Run</label>
+        </div>
+        <fieldset class="model-fields" id="fields-spline" disabled>
+          <legend class="sr-only">SplinePLSI settings</legend>
+          <div class="fields">
+            <label>Knots<input name="knots" type="number" min="2" max="50" step="1" value="5"></label>
+            <label>Ridge penalty<input name="ridge" type="number" min="0" step="any" value="0.000001"></label>
+            <label>Max iterations<input name="splineMaxIter" type="number" min="1" max="100000" step="1" value="200"></label>
+          </div>
+        </fieldset>
+        <details class="help">
+          <summary>What these do</summary>
+          <p>SplinePLSI (Wang et al., 2020) replaces the network with a cubic B-spline. <b>Knots</b> are placed at
+            quantiles of the index (more knots, a more flexible <i>g</i>); the <b>ridge penalty</b> shrinks the
+            spline and γ. β is found by BFGS over the unit sphere, for at most <b>max iterations</b>; the spline's
+            <i>g</i> carries the outcome level.</p>
+        </details>
+      </div>
+    </div>
+    <div class="next"><button type="button" class="primary" data-goto="run">Next: Run</button></div>
+    </section>
+
+    <section role="tabpanel" id="page-run" class="page page-run" aria-labelledby="step-run" hidden>
+    <div class="card">
+      <h2 id="run-title">Run</h2>
+      <dl id="data-summary" class="summary"></dl>
+      <p id="fit-status" class="status" role="status"></p>
+      <fieldset class="inference">
+        <legend>Standard errors</legend>
+        <div class="segmented" role="radiogroup" aria-label="Standard errors">
+          <label><input type="radio" name="inference" value="bootstrap" checked><span>Bootstrap</span></label>
+          <label><input type="radio" name="inference" value="sandwich"><span>Sandwich</span></label>
+          <label><input type="radio" name="inference" value="both"><span>Both</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="inference" id="adjust-field">
+        <legend>NeuralPLSI sandwich: link adjustment</legend>
+        <div class="segmented" role="radiogroup" aria-label="NeuralPLSI sandwich: link adjustment" aria-describedby="adjust-help">
+          <label><input type="radio" name="adjust" value="spline" checked><span>Spline</span></label>
+          <label><input type="radio" name="adjust" value="scale"><span>Scale</span></label>
+          <label><input type="radio" name="adjust" value="none"><span>None</span></label>
+        </div>
+        <p class="help" id="adjust-help">Spline (recommended) and Scale let the fitted link adjust, so the intervals
+          account for its estimation; NeuralPLSI then shows updated estimates. None: the sandwich at the fit.</p>
+      </fieldset>
+      <div class="run-row">
+        <label class="inline" id="bootstrap-size"><span>Bootstrap <i>B</i></span><input name="B" type="number" min="2" max="1000" step="1" value="200"></label>
+        <button type="button" id="run" class="primary" aria-describedby="fit-status">Fit with bootstrap</button>
+      </div>
+      <div class="run-alt">
+        <button type="button" id="fit" class="small" aria-describedby="fit-status">Single fit</button>
+        <span class="help">estimates only, no standard errors</span>
+      </div>
+      <p class="help"><b>Bootstrap</b>: the model is fitted on all rows, then refitted on <i>B</i> bootstrap
+        resamples (rows drawn with replacement, each refit from a fresh initialization): standard errors are the SD
+        of the draws and intervals their 2.5% and 97.5% quantiles; it gives bands for <i>g</i> too. Replicates run
+        in parallel, one per worker.</p>
+      <p class="help"><b>Sandwich</b>: standard errors from the fit, with no refits; intervals are the estimate
+        ± 1.96 SE, for β and γ. Continuous and binary outcomes only. For NeuralPLSI, the link adjustment <b>Spline</b>
+        (the default) or <b>Scale</b> gives the scale-adjusted sandwich: with the fitted link held fixed, a
+        Fisher-scoring step in β, γ and the intercept, together with directions that let the link adjust (its output
+        and input scales; with Spline also six cubic B-splines of the index, which let that adjustment vary along
+        it), so that the intervals account for the estimation of the link. The results then show NeuralPLSI's
+        updated estimates with these intervals; with Spline, an intercept is not identified and has no SE. The
+        diagnostics report how far the step moved the estimates, in SEs. <b>None</b> is the sandwich at the fit,
+        the variance of the minimizer of the penalized objective, H<sup>−1</sup>CH<sup>−1</sup>, over every weight
+        of the network. It assumes the fit is at the minimizer: the diagnostics report the Newton step that remains,
+        in SEs, and the Hessian's eigenvalue nearest zero, and warn when either is off; in simulation it covers as
+        the bootstrap does for converged fits, at a fraction of the cost. SplinePLSI's sandwich is that of the
+        spline with its knots held fixed.</p>
+      <p class="help">When the setup has not changed since the last fit, Fit reuses it. The results open when the fit
+        ends; the standard errors fill in when they are ready.</p>
+    </div>
+    </section>
+  </form>
+
+  <section role="tabpanel" id="page-results" class="page" aria-labelledby="step-results" hidden>
+    <div id="results" class="results">
+      <div class="card empty"><p>Choose data under <b>Data</b>, then press <b>Fit with bootstrap</b> under
+        <b>Run</b>. Estimates, plots and downloads appear here.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>NeuralPLSI 0.1.0 · MIT License · <a href="https://github.com/hyungrok-do/NeuralPLSI">Source</a> ·
+    <a href="https://arxiv.org/abs/2512.11593">Paper</a> · NHANES data: Wang et al. (2020), CC BY 4.0.</p>
+</footer>
+</body>
+</html>

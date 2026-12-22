@@ -1,0 +1,29 @@
+{
+ "note": "acceptance test 3: seed 0, n = 100,000, binary, sigmoid, d' L_gamma(h) at the truth; recorded in the container, no threshold",
+ "even_dep": {
+  "fixed": -0.5035996862345917,
+  "output": -0.5035840984993731,
+  "input": -0.5036084795299333,
+  "both": -0.5035781917228053,
+  "both_spline4": -2.4514537539003395e-15,
+  "both_spline6": 3.129672801240577e-16,
+  "both_spline10": 5.455062740420995e-16,
+  "both_dspline6": -0.1760548055071283,
+  "both_full6": -9.386754503823777e-15,
+  "both_full10": 1.2417862650717454e-13,
+  "both_shape": 2.191141504795006e-16
+ },
+ "kink_dep": {
+  "fixed": -0.5547324855497097,
+  "output": -0.5547225955984538,
+  "input": -0.5547395325431316,
+  "both": -0.5547299742589857,
+  "both_spline4": -0.1000641771932962,
+  "both_spline6": -0.033130314862992595,
+  "both_spline10": -0.0018011315854775869,
+  "both_dspline6": -0.08444914705807735,
+  "both_full6": -0.0022386494580710677,
+  "both_full10": -0.00013190686847066484,
+  "both_shape": -7.39363827213457e-21
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "run_id": "norefine_v1",
+ "cells": 54,
+ "datasets": 27000,
+ "checked": 27000,
+ "failed": 0,
+ "fixed_cov_rebuilt_max_relative_diff": 0.0,
+ "gamma0_vs_fixed_minus_step_max_diff": 1.1102230246251565e-16,
+ "native_frozen": {
+  "rows_compared": 702,
+  "bias_max_diff": 1.4517772602708721e-06,
+  "sd_max_diff": 8.078747047168822e-07,
+  "sd_max_relative_diff": 6.74664401315134e-06
+ },
+ "rows": 864
+}

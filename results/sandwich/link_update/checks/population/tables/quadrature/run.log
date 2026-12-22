@@ -1,0 +1,38 @@
+       outcome       link     arm          eig1          eig2         trace  trace_fraction_removed  note_value
+0       binary    sigmoid   fixed  2.646798e-02  8.292564e-07  2.646881e-02                0.000000         NaN
+1       binary    sigmoid  output  1.682351e-05  3.590268e-09  1.682710e-05                0.999364    0.999364
+2       binary    sigmoid   input  5.898331e-03  3.662921e-08  5.898368e-03                0.777158         NaN
+3       binary    sigmoid    both  3.484376e-07  3.957349e-10  3.488333e-07                0.999987         NaN
+4       binary  threshold   fixed  1.424202e-02  2.824120e-07  1.424231e-02                0.000000         NaN
+5       binary  threshold  output  5.326721e-06  9.254496e-10  5.327646e-06                0.999626         NaN
+6       binary  threshold   input  4.156072e-03  4.265147e-09  4.156076e-03                0.708188         NaN
+7       binary  threshold    both  5.971560e-08  9.252467e-10  6.064085e-08                0.999996         NaN
+8          cox    sigmoid   fixed  1.356774e-01  3.431371e-07  1.356777e-01                0.000000         NaN
+9          cox    sigmoid  output  4.914618e-05  5.252559e-08  4.919871e-05                0.999637    0.999637
+10         cox    sigmoid   input  4.899238e-02  2.195281e-08  4.899241e-02                0.638906         NaN
+11         cox    sigmoid    both  6.760647e-06  2.045444e-08  6.781101e-06                0.999950         NaN
+12         cox  threshold   fixed  7.094115e-02  2.250674e-07  7.094137e-02                0.000000         NaN
+13         cox  threshold  output  1.885828e-05  1.943176e-09  1.886022e-05                0.999734         NaN
+14         cox  threshold   input  3.736053e-02  3.848174e-09  3.736054e-02                0.473360         NaN
+15         cox  threshold    both  3.529917e-07  1.606050e-09  3.545977e-07                0.999995         NaN
+16  continuous    sigmoid   fixed  1.501626e-33  0.000000e+00  1.501626e-33                0.000000         NaN
+17  continuous    sigmoid  output  1.501263e-33  0.000000e+00  1.501263e-33                0.000242         NaN
+18  continuous    sigmoid   input  1.500597e-33  0.000000e+00  1.500597e-33                0.000685         NaN
+19  continuous    sigmoid    both  1.500351e-33  0.000000e+00  1.500351e-33                0.000849         NaN
+  outcome     link      b3          eig2  local_log_slope
+0  binary  sigmoid  0.5000  8.292564e-07              NaN
+1  binary  sigmoid  0.2500  1.489152e-08         5.799256
+2  binary  sigmoid  0.1250  2.411248e-10         5.948567
+3  binary  sigmoid  0.0625  3.801521e-12         5.987059
+4     cox  sigmoid  0.5000  3.431371e-07              NaN
+5     cox  sigmoid  0.2500  6.034140e-09         5.829493
+6     cox  sigmoid  0.1250  9.727456e-11         5.954942
+7     cox  sigmoid  0.0625  1.532013e-12         5.988562
+resolution {'max_abs_change_trace_fraction': 4.661160346586257e-12, 'max_rel_change_eig1': 9.349624663368417e-08}
+  outcome        n  seed  slope_fixed  slope_output  slope_both  slope_both_shape
+0  binary  1000000     0    -0.503108     -0.503107   -0.503103      5.298697e-20
+1  binary  1000000     1    -0.500726     -0.500725   -0.500723      2.223600e-16
+2  binary  1000000     2    -0.500117     -0.500117   -0.500115      1.134004e-20
+3     cox  1000000     0    -0.557372     -0.545890   -0.491183      2.155332e-18
+4     cox  1000000     1    -0.556537     -0.544983   -0.490364     -1.463303e-16
+5     cox  1000000     2    -0.555235     -0.543576   -0.487702     -1.018740e-16

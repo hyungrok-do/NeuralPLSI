@@ -1,0 +1,85 @@
+{
+ "cells": {
+  "n2000_w32_binary_linear_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_binary_sigmoid_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_binary_threshold_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_continuous_linear_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_continuous_sigmoid_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_continuous_threshold_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_cox_linear_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_cox_sigmoid_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  },
+  "n2000_w32_cox_threshold_independent": {
+   "expected": 500,
+   "failed": 0,
+   "missing": 0,
+   "ok": 500,
+   "stored_compared": 500,
+   "stored_max_diff": 0.0
+  }
+ },
+ "checked_utc": "2026-12-19T14:17:54+00:00",
+ "complete": true,
+ "problems": [],
+ "replicates_used": 1000,
+ "run_id": "plsi_boot_v1",
+ "scope": {
+  "cells": null,
+  "seeds": null
+ }
+}

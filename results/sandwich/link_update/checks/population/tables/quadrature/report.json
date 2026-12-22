@@ -1,0 +1,13 @@
+{
+ "resolution": {
+  "max_abs_change_trace_fraction": 4.661160346586257e-12,
+  "max_rel_change_eig1": 9.349624663368417e-08
+ },
+ "s2": 1.218181818181818,
+ "censoring": "exponential, scale median(exp(-f0))/0.3 at the population median",
+ "population_binary_slope": {
+  "E_omega": 0.14220327281614803,
+  "E_omega_h2": 0.10869346511435363,
+  "slope": -0.5011234696224638
+ }
+}
